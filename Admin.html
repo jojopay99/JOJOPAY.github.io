@@ -45,9 +45,9 @@
     </div>
         </div>
 <div class="mb-6">
-    <input type="text" id="searchInput" onkeyup="filterUsers()" 
-           placeholder="搜尋姓名或身分證 ID..." 
-           class="w-full max-w-md p-3 bg-gray-800 border border-gray-600 rounded-xl text-white">
+    <input type="text" id="searchInput" onkeyup="filterUsers()" 
+           placeholder="搜尋姓名或身分證 ID..." 
+           class="w-full max-w-md p-3 bg-gray-800 border border-gray-600 rounded-xl text-white">
 </div>
         <h2 id="currentTitle" class="text-xl font-bold mb-4 text-indigo-400">請選擇上方分類查看名單</h2>
 <div id="userList" class="flex flex-wrap gap-6 justify-start"></div>
@@ -339,19 +339,18 @@ function approveLoan(id) {
         loanDate: new Date().toLocaleDateString()
     }).then(() => alert("撥款成功"));
 }
-      function filterUsers() {
+  function filterUsers() {
     const input = document.getElementById('searchInput').value.toLowerCase();
     const cards = document.getElementById('userList').getElementsByClassName('bg-gray-800');
     
     for (let i = 0; i < cards.length; i++) {
-        const nameEl = cards[i].querySelector('h2');
-        const idEl = cards[i].querySelector('.text-xs p');
+        const name = cards[i].querySelector('h2').innerText.toLowerCase();
+        const id = cards[i].querySelector('.text-xs p').innerText.toLowerCase();
         
-        // 增加檢查，確保元素存在才執行，避免報錯
-        if (nameEl && idEl) {
-            const name = nameEl.innerText.toLowerCase();
-            const id = idEl.innerText.toLowerCase();
-            cards[i].style.display = (name.includes(input) || id.includes(input)) ? "" : "none";
+        if (name.indexOf(input) > -1 || id.indexOf(input) > -1) {
+            cards[i].style.display = "";
+        } else {
+            cards[i].style.display = "none";
         }
     }
 }
