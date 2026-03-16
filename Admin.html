@@ -377,7 +377,6 @@ function approveLoan(id) {
         function updateVal(id, field, val) { let o = {}; o[field] = val; db.ref('users/'+id).update(o).then(() => alert("成功")); }
         function deleteUser(id) { if(confirm("確定刪除？")) db.ref('users/'+id).remove(); }
 
-// 確保渲染後的按鈕都能被點到 (事件代理)
 document.getElementById('userList').addEventListener('click', function(e) {
     // 檢查是否點擊到歷史按鈕
     if (e.target.classList.contains('history-btn')) {
@@ -387,8 +386,7 @@ document.getElementById('userList').addEventListener('click', function(e) {
         viewHistory(uId, hId);
     }
 });
-      // 手動更改狀態
-// 確保你的 updateStatus 函式長這樣，才不會變成只有狀態變，餘額沒變
+      
 function updateStatus(id, newStatus) {
     if(!confirm(`確定要變更狀態為 ${newStatus}？`)) return;
 
@@ -456,6 +454,27 @@ function openHistoryModal(uId) {
         modal.classList.remove('hidden');
     });
 }
+            function validateUserData(idCardNum, phone) {
+    // 身分證驗證：首位英文(A-Z)，後接9位數字，總長10
+    const idRegex = /^[A-Z][0-9]{9}$/;
+    // 手機驗證：09開頭，後接8位數字，總長10
+    const phoneRegex = /^09[0-9]{8}$/;
+
+    if (!idRegex.test(idCardNum)) {
+        alert("身分證字號格式錯誤：需為10碼，首位必須是大寫英文字母，後面為9位數字。");
+        return false;
+    }
+    if (!phoneRegex.test(phone)) {
+        alert("手機號碼格式錯誤：需為10碼，且必須以 09 開頭。");
+        return false;
+    }
+    return true;
+}
+
+// 使用方式：
+// if (validateUserData(inputID, inputPhone)) {
+//    // 執行 Firebase 寫入動作
+// }
 </script>
 <div id="historyModal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
     <div class="bg-gray-800 p-6 rounded-3xl border border-gray-600 max-w-sm w-full mx-4">
