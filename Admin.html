@@ -53,14 +53,16 @@
 <div id="userList" class="flex flex-wrap gap-6 justify-start"></div>
     </div>
 
-    <script>
-            let currentView = ''; 
+    let currentView = ''; 
 
+// 1. 這裡只初始化一次
 const firebaseConfig = {
     databaseURL: "https://jojopay-cefff-default-rtdb.firebaseio.com/"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+
+// 2. 初始化後，接著寫你的監聽功能
 db.ref('payment_requests').orderByChild('status').equalTo('pending').on('value', snap => {
     const list = document.getElementById('paymentList');
     const requests = snap.val();
@@ -85,7 +87,7 @@ db.ref('payment_requests').orderByChild('status').equalTo('pending').on('value',
     }
     list.innerHTML = html;
 });
-
+        
 // 核銷功能
 function approvePayment(reqKey, uId, amount) {
     if (!confirm("確認已收到款項並進行核銷？")) return;
@@ -122,8 +124,10 @@ function approvePayment(reqKey, uId, amount) {
         alert("密碼錯誤，請重新輸入"); 
     }
 }
-        function setView(v) { currentView = v; loadData(); }
-
+            function setView(v) { 
+        currentView = v; 
+        loadData(); 
+    }
         function loadData() {
             db.ref('users').on('value', snap => {
                 const users = snap.val() || {};
