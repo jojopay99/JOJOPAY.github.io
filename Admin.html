@@ -144,10 +144,32 @@ function approvePayment(reqKey, uId, amount) {
 function renderUserCard(id, u) { 
     const status = u.status || 'unknown'; 
     let actionHtml = '';
+   let userInfoHtml = '';
     
     console.log("正在渲染會員:", u.name, "狀態為:", status);
-    
-    // 1. 狀態分流邏輯
+
+    // ---1. 個資顯示分流邏輯 ---
+    if (status === 'pending_user') {
+        // 審核中：顯示完整資料供審核
+        userInfoHtml = `
+            <div class="space-y-1 text-[11px] text-gray-300 bg-black/40 p-3 rounded-2xl mb-3 border border-gray-700">
+                <p><span class="text-gray-500">身分證字號:</span> ${u.idCardNum || '未填'}</p>
+                <p><span class="text-gray-500">手機號碼:</span> ${u.phone || '未填'}</p>
+                <p><span class="text-gray-500">LINE ID:</span> ${u.lineId || '未填'}</p>
+                <p><span class="text-gray-500">居住地址:</span> ${u.address || '未填'}</p>
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <img src="${u.idCardFront}" class="w-full h-16 object-cover rounded border border-gray-600" onclick="window.open('${u.idCardFront}')" title="點擊放大正面">
+                    <img src="${u.idCardBack}" class="w-full h-16 object-cover rounded border border-gray-600" onclick="window.open('${u.idCardBack}')" title="點擊放大反面">
+                </div>
+            </div>`;
+    } else {
+        // 正式會員後：僅顯示 TEL
+        userInfoHtml = `
+            <div class="text-xs text-gray-400 mb-3 px-1">
+                <p><span class="text-gray-500 font-bold">TEL:</span> ${u.phone || '無'}</p>
+            </div>`;
+    }
+    // 2. 狀態分流邏輯
     if (status === 'pending_user') {
         actionHtml = `<button onclick="updateVal('${id}', 'status', 'verified')" class="w-full bg-green-600 py-2 rounded-xl font-bold">核准為正式會員</button>`;
     } 
@@ -192,7 +214,7 @@ function renderUserCard(id, u) {
             </div>`;
     }
 
-    // 2. 顯示還款進度
+    // 3. 顯示還款進度
     let progressHtml = "";
     if (status === 'loaning' && u.loanAmount) {
         const progress = Math.min(100, Math.round(((u.loanAmount - (u.balance || 0)) / u.loanAmount) * 100));
@@ -203,7 +225,7 @@ function renderUserCard(id, u) {
             <p class="text-[10px] text-gray-500 mt-1 text-right">還款進度: ${progress}%</p>`;
     }
 
-   // 3. 歷史紀錄按鈕：如果有 history，顯示次數按鈕
+   // 4. 歷史紀錄按鈕：如果有 history，顯示次數按鈕
     let historyHtml = '';
     if (u.history) {
         const cycleKeys = Object.keys(u.history);
