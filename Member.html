@@ -129,6 +129,13 @@
             };
             r.readAsDataURL(input.files[0]);
         }
+        function submitNormalPay() {
+    submitPaymentRequest('payAmt');
+}
+
+function submitBadDebtPay() {
+    submitPaymentRequest('badPayAmt');
+}
 function submitPayment(uId, amount, details) {
     db.ref('payment_requests').push({
         userId: uId,
@@ -163,7 +170,6 @@ function submitPaymentRequest(amtElementId) {
         location.reload();
     });
 }
-
         function applyLoan() {
             db.ref('users/'+uId).update({ status: 'applying_loan', loanDate: new Date().toLocaleDateString() })
               .then(() => alert("貸款申請已送出"));
