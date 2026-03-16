@@ -61,11 +61,6 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const firebaseConfig = {
-    databaseURL: "https://jojopay-cefff-default-rtdb.firebaseio.com/"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database(); 
 db.ref('payment_requests').orderByChild('status').equalTo('pending').on('value', snap => {
     const list = document.getElementById('paymentList');
     const requests = snap.val();
