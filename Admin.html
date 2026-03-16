@@ -273,6 +273,26 @@ return `
         ${historyHtml}
     </div>`;
 }
+                function showDetail(id) {
+    db.ref('users/' + id).once('value', snap => {
+        const u = snap.val();
+        const modal = document.getElementById('detailModal');
+        const content = document.getElementById('detailContent');
+        const nameDisplay = document.getElementById('detailName');
+        
+        if (u) {
+            nameDisplay.innerText = u.name || "未知會員";
+            content.innerHTML = `
+                <p><strong>手機:</strong> ${u.phone || '無'}</p>
+                <p><strong>身分證:</strong> ${u.idCardNum || '無'}</p>
+                <p><strong>LINE:</strong> ${u.lineId || '無'}</p>
+                <p><strong>地址:</strong> ${u.address || '無'}</p>
+                <p><strong>狀態:</strong> ${u.status || '無'}</p>
+            `;
+            modal.classList.remove('hidden');
+        }
+    });
+}
 function confirmPayment(uId, amount) {
     if (!amount || isNaN(amount)) return;
     const userRef = db.ref('users/' + uId);
