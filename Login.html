@@ -21,13 +21,22 @@
     <script>
         const db = firebase.initializeApp({ databaseURL: "https://jojopay-cefff-default-rtdb.firebaseio.com/" }).database();
         function login() {
-            const id = document.getElementById('l_id').value.trim().toUpperCase();
-            const ph = document.getElementById('l_ph').value.trim();
-            db.ref('users/'+id).once('value', s => {
-                if(s.val() && s.val().password == ph) { localStorage.setItem('uId', id); window.location.href="Member.html"; }
-                else alert("帳號密碼錯誤");
-            });
+    const id = document.getElementById('l_id').value.trim().toUpperCase();
+    const ph = document.getElementById('l_ph').value.trim();
+    
+    db.ref('users/'+id).once('value', s => {
+        const userData = s.val();
+        // 這裡我們比對資料庫裡的 'password' 欄位
+        if(userData && userData.password === ph) { 
+            localStorage.setItem('uId', id); 
+            window.location.href = "Member.html"; 
         }
+        else {
+            alert("帳號密碼錯誤");
+            console.log("資料庫回傳:", userData); // 按 F12 查看控制台，確認是否有該資料
+        }
+    });
+}
     </script>
 </body>
 </html>
