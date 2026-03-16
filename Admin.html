@@ -52,14 +52,15 @@
         <h2 id="currentTitle" class="text-xl font-bold mb-4 text-indigo-400">請選擇上方分類查看名單</h2>
 <div id="userList" class="flex flex-wrap gap-6 justify-start"></div>
     </div>
-<script>
-    let currentView = ''; 
-
-// 1. 這裡只初始化一次
+        <script>
 const firebaseConfig = {
     databaseURL: "https://jojopay-cefff-default-rtdb.firebaseio.com/"
 };
-firebase.initializeApp(firebaseConfig);
+
+// 只執行一次初始化
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
 const db = firebase.database();
 
 // 2. 初始化後，接著寫你的監聽功能
