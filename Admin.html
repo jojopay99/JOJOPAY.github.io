@@ -156,8 +156,16 @@ function renderUserCard(id, u) {
    let userInfoHtml = '';
     
     console.log("正在渲染會員:", u.name, "狀態為:", status);
+// --- 1. 彈窗觸發修改：點擊姓名觸發 showDetail ---
+    // 我們將姓名改成 clickable 的 h2，並加上 onclick="showDetail('${id}')"
+    let nameHtml = `<h2 class="text-xl font-bold mb-1 cursor-pointer text-blue-400 hover:text-white" onclick="showDetail('${id}')">${u.name || '未知會員'}</h2>`;
 
-    // ---1. 個資顯示分流邏輯 ---
+    // --- 2. 個資顯示修改：預設只顯示電話 (詳細資料改去彈窗看) ---
+    userInfoHtml = `
+        <div class="text-xs text-gray-400 mb-3 px-1">
+            <p><span class="text-gray-500 font-bold">TEL:</span> ${u.phone || '無'}</p>
+        </div>`;
+    // ---3. 個資顯示分流邏輯 ---
     if (status === 'pending_user') {
         // 審核中：顯示完整資料供審核
         userInfoHtml = `
@@ -178,7 +186,7 @@ function renderUserCard(id, u) {
                 <p><span class="text-gray-500 font-bold">TEL:</span> ${u.phone || '無'}</p>
             </div>`;
     }
-    // 2. 狀態分流邏輯
+    // 4. 狀態分流邏輯
     if (status === 'pending_user') {
         actionHtml = `<button onclick="updateVal('${id}', 'status', 'verified')" class="w-full bg-green-600 py-2 rounded-xl font-bold">核准為正式會員</button>`;
     } 
@@ -223,7 +231,7 @@ function renderUserCard(id, u) {
             </div>`;
     }
 
-    // 3. 顯示還款進度
+    // 5. 顯示還款進度
     let progressHtml = "";
     if (status === 'loaning' && u.loanAmount) {
         const progress = Math.min(100, Math.round(((u.loanAmount - (u.balance || 0)) / u.loanAmount) * 100));
@@ -234,7 +242,7 @@ function renderUserCard(id, u) {
             <p class="text-[10px] text-gray-500 mt-1 text-right">還款進度: ${progress}%</p>`;
     }
 
-   // 4. 歷史紀錄按鈕：如果有 history，顯示次數按鈕
+   // 6. 歷史紀錄按鈕：如果有 history，顯示次數按鈕
     let historyHtml = '';
     if (u.history) {
         const cycleKeys = Object.keys(u.history);
@@ -255,10 +263,11 @@ function renderUserCard(id, u) {
         historyHtml = `<button onclick="openHistoryModal('${id}')" class="w-full mt-3 py-2 border border-gray-600 rounded-xl text-xs text-gray-300">查看本次還款中明細</button>`;
     }
 
-    return `
+return `
     <div class="bg-gray-800 p-4 rounded-3xl border border-gray-600 w-full md:w-64">
-        <h2 class="text-xl font-bold mb-1">${u.name || '未知會員'}</h2>
-        <p class="text-xs text-gray-400 mb-4">ID: ${id}</p>
+        ${nameHtml}
+        <p class="text-xs text-gray-400 mb-1">ID: ${id}</p>
+        ${userInfoHtml} 
         ${actionHtml}
         ${progressHtml}
         ${historyHtml}
@@ -483,22 +492,24 @@ function openHistoryModal(uId) {
 // if (validateUserData(inputID, inputPhone)) {
 //    // 執行 Firebase 寫入動作
 // }
-<div id="historyModal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
-    <div class="bg-gray-800 p-6 rounded-3xl border border-gray-600 max-w-sm w-full mx-4">
-        <h3 class="text-xl font-bold mb-4 text-indigo-400">歷史紀錄詳情</h3>
-        <div id="modalContent" class="text-sm text-gray-300 space-y-2 mb-6"></div>
-        <button onclick="document.getElementById('historyModal').classList.add('hidden')" 
-                class="w-full bg-gray-600 py-2 rounded-xl font-bold">關閉</button>
+</script> 
+    <div id="historyModal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-6 rounded-3xl border border-gray-600 max-w-sm w-full mx-4">
+            <h3 class="text-xl font-bold mb-4 text-indigo-400">歷史紀錄詳情</h3>
+            <div id="modalContent" class="text-sm text-gray-300 space-y-2 mb-6"></div>
+            <button onclick="document.getElementById('historyModal').classList.add('hidden')" 
+                    class="w-full bg-gray-600 py-2 rounded-xl font-bold">關閉</button>
+        </div>
+    </div> 
+
+    <div id="detailModal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 p-6 rounded-3xl border border-gray-600 max-w-lg w-full max-h-[80vh] overflow-y-auto">
+            <h3 id="detailName" class="text-2xl font-bold mb-4 text-indigo-400">會員詳細資料</h3>
+            <div id="detailContent" class="text-sm text-gray-300 space-y-3"></div>
+            <button onclick="document.getElementById('detailModal').classList.add('hidden')" 
+                    class="w-full mt-6 bg-gray-600 py-3 rounded-xl font-bold">關閉視窗</button>
+        </div>
     </div>
-</div> 
-<div id="detailModal" class="fixed inset-0 bg-black/90 hidden flex items-center justify-center z-50 p-4">
-    <div class="bg-gray-800 p-6 rounded-3xl border border-gray-600 max-w-lg w-full max-h-[80vh] overflow-y-auto">
-        <h3 id="detailName" class="text-2xl font-bold mb-4 text-indigo-400">會員詳細資料</h3>
-        <div id="detailContent" class="text-sm text-gray-300 space-y-3"></div>
-        <button onclick="document.getElementById('detailModal').classList.add('hidden')" 
-                class="w-full mt-6 bg-gray-600 py-3 rounded-xl font-bold">關閉視窗</button>
-    </div>
-</div>
 
 </body>
 </html>
