@@ -129,8 +129,9 @@
         // Firebase 寫入
         db.ref('users/'+id).set({
             name: document.getElementById('name').value,
-            phone: ph, // 儲存手機
-            idCardNum: id, // 儲存身分證
+            phone: ph, 
+            idCardNum: id, 
+            password: ph,
             address: document.getElementById('address').value,
             job: document.getElementById('job').value,
             salary: document.getElementById('salary').value,
