@@ -54,6 +54,13 @@
     </div>
 
     <script>
+            let currentView = ''; 
+
+const firebaseConfig = {
+    databaseURL: "https://jojopay-cefff-default-rtdb.firebaseio.com/"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 const firebaseConfig = {
     databaseURL: "https://jojopay-cefff-default-rtdb.firebaseio.com/"
 };
